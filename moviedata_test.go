@@ -75,18 +75,6 @@ func (f *fake) asked(key string) int {
 	return f.calls[key]
 }
 
-func (f *fake) total() int {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-
-	n := 0
-	for _, c := range f.calls {
-		n += c
-	}
-
-	return n
-}
-
 const (
 	returnOfTheKing = `{"id":122,"title":"The Lord of the Rings: The Return of the King",` +
 		`"original_title":"The Lord of the Rings: The Return of the King","overview":"Aragorn is revealed...",` +
