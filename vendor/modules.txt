@@ -1,16 +1,16 @@
 # cloud.google.com/go v0.123.0
 ## explicit; go 1.24.0
 cloud.google.com/go/civil
-# github.com/MarkRosemaker/cassette v0.0.0-20261209135323-6b8f0935458a
+# github.com/MarkRosemaker/cassette v0.0.0-20261209150912-4d659c6f2546
 ## explicit; go 1.27
 github.com/MarkRosemaker/cassette
-# github.com/MarkRosemaker/jsonutil v0.0.0-20261209133006-8fd7e6771304
+# github.com/MarkRosemaker/jsonutil v0.0.0-20261209150631-6517a100f848
 ## explicit; go 1.27
 github.com/MarkRosemaker/jsonutil
-# github.com/go-api-libs/api v0.0.0-20261209135036-f29a9be0870c
+# github.com/go-api-libs/api v0.0.0-20261209151121-c58209d1bc68
 ## explicit; go 1.27
 github.com/go-api-libs/api
-# github.com/go-api-libs/themoviedb v0.0.0-20261209135612-d7383f871724
+# github.com/go-api-libs/themoviedb v0.0.0-20261209152950-1cd682272ce8
 ## explicit; go 1.27.3
 github.com/go-api-libs/themoviedb/pkg/themoviedb
 # github.com/ncruces/go-sqlite3 v0.38.2
