@@ -10,7 +10,7 @@ github.com/MarkRosemaker/jsonutil
 # github.com/go-api-libs/api v0.0.0-20261210170812-cb573007f9a4
 ## explicit; go 1.27
 github.com/go-api-libs/api
-# github.com/go-api-libs/themoviedb v0.0.0-20261210173506-15f9a9e494f6
+# github.com/go-api-libs/themoviedb v0.0.0-20261210201152-24bb4b6e76d9
 ## explicit; go 1.27.3
 github.com/go-api-libs/themoviedb/pkg/themoviedb
 # github.com/ncruces/go-sqlite3 v0.39.0
