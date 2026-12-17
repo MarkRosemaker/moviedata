@@ -12,7 +12,7 @@ require (
 require (
 	github.com/MarkRosemaker/cassette v0.0.0-20261216203559-f2ce6ba047e2 // indirect
 	github.com/MarkRosemaker/jsonutil v0.0.0-20261216203518-a622e506b0b0 // indirect
-	github.com/ncruces/go-sqlite3-wasm/v6 v6.8.35500 // indirect
+	github.com/ncruces/go-sqlite3-wasm/v6 v6.9.35500 // indirect
 	github.com/ncruces/julianday v1.0.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 )
