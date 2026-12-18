@@ -4,14 +4,14 @@ go 1.27.3
 
 require (
 	cloud.google.com/go v0.123.0
-	github.com/go-api-libs/api v0.0.0-20261216203733-e4238cd6f7a3
-	github.com/go-api-libs/themoviedb v0.0.0-20261218111141-f0388710a79f
+	github.com/go-api-libs/api v0.0.0-20261218120447-08e637c3557a
+	github.com/go-api-libs/themoviedb v0.0.0-20261218130425-bbc50a13eb60
 	github.com/ncruces/go-sqlite3 v0.39.0
 )
 
 require (
-	github.com/MarkRosemaker/cassette v0.0.0-20261216203559-f2ce6ba047e2 // indirect
-	github.com/MarkRosemaker/jsonutil v0.0.0-20261216203518-a622e506b0b0 // indirect
+	github.com/MarkRosemaker/cassette v0.0.0-20261218120052-f35cb9bea721 // indirect
+	github.com/MarkRosemaker/jsonutil v0.0.0-20261218115851-66e09bc2d0bd // indirect
 	github.com/ncruces/go-sqlite3-wasm/v6 v6.9.35500 // indirect
 	github.com/ncruces/julianday v1.0.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
