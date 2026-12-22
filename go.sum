@@ -4,10 +4,10 @@ github.com/MarkRosemaker/cassette v0.0.0-20261221230607-82030d828aa4 h1:Ntu3GzOD
 github.com/MarkRosemaker/cassette v0.0.0-20261221230607-82030d828aa4/go.mod h1:fDPoxQ8MeA9yuTdXDA9G3XyUcvM9laIMBBZkNNk1WfE=
 github.com/MarkRosemaker/jsonutil v0.0.0-20261221050414-7042fbba41ad h1:/+9A9Vay+MIbpaJHKYXTozuVEviWl686zFQzQWui8OY=
 github.com/MarkRosemaker/jsonutil v0.0.0-20261221050414-7042fbba41ad/go.mod h1:SzjJlgYFlzpbFGvUUoQgfEsWlbai63bvhDPK8J0MNYM=
-github.com/go-api-libs/api v0.0.0-20261221230915-b4167ac09a7a h1:po9zzGvbpd4P3FKQRKaYM+iahhWeqmHcjzlLjd+DkJE=
-github.com/go-api-libs/api v0.0.0-20261221230915-b4167ac09a7a/go.mod h1:GSVzojm1EG3vGOWX5eKoXje+h2ycyMa7yMFGr+wvhT4=
-github.com/go-api-libs/themoviedb v0.0.0-20261221232021-899c475739a7 h1:1a7ROc3ks2JYqnnOXL3ciyT1pawVfvpzPC8khIWmbq8=
-github.com/go-api-libs/themoviedb v0.0.0-20261221232021-899c475739a7/go.mod h1:5km76HAX/4g9bVxMgRiWl+CvCkHumJty2RLaeFAJWjs=
+github.com/go-api-libs/api v0.0.0-20261222193007-3a0f547a92bc h1:JomNfxK3+dDwyIh15S/PDWETtIzU1s5aqFX3gqT+GTU=
+github.com/go-api-libs/api v0.0.0-20261222193007-3a0f547a92bc/go.mod h1:GSVzojm1EG3vGOWX5eKoXje+h2ycyMa7yMFGr+wvhT4=
+github.com/go-api-libs/themoviedb v0.0.0-20261222194143-6990626f24f3 h1:to1BdHaXkQlzOrPKIrDOFwvYo0vkTLGBsZK30L12AJk=
+github.com/go-api-libs/themoviedb v0.0.0-20261222194143-6990626f24f3/go.mod h1:f+3Js76s+OkuwG6zIDfmmRSWzBP8ClY73miEpTtJP80=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
 github.com/ncruces/go-sqlite3 v0.39.0 h1:5cwfq3dsCPAo0DZBKALA3r4KEaxjxTHwddi/Lqq3Bro=
