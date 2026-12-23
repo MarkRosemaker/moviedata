@@ -1,12 +1,12 @@
 {
 	"coverage": 85,
-	"devtoolVersion": "v0.0.0-20261222225759-88e70ff79184",
+	"devtoolVersion": "v0.0.0-20261223183130-bc9a0c816a11",
 	"kind": "library",
 	"tools": {
 		"golangci-lint": "v2.16.0",
 		"govulncheck": "v1.11.0",
 		"pkgsite": "v0.8.0",
-		"sqlc": "v1.31.1"
+		"sqlc": "v1.32.0"
 	},
 	"resources": {
 		"databases": [
