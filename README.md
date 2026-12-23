@@ -30,7 +30,9 @@ poster, err := c.Poster(ctx, m.ID) // a file under ~/.moviedata/images
 ```
 
 What does not exist, at The Movie Database or in what it answered, is an error
-that is `fs.ErrNotExist`.
+that is `fs.ErrNotExist`. `KeptMovies` and `KeptShows` read many at once from
+what is kept and never fetch, for a listing that must not wait on The Movie
+Database.
 
 ## Additional Information
 

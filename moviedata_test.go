@@ -229,6 +229,15 @@ func TestMovies(t *testing.T) {
 		t.Error("a film never fetched was answered without a token")
 	}
 
+	// Kept films are read together, and one never fetched is left out, not asked for.
+	if got, err := offline.KeptMovies(ctx, 122, 603, 13); err != nil || len(got) != 2 || got[122].Title != "The Lord of the Rings: The Return of the King" || got[603].ReleaseDate.Year != 1999 {
+		t.Errorf("kept films %+v, %v", got, err)
+	}
+
+	if got, err := offline.KeptMovies(ctx); err != nil || len(got) != 0 {
+		t.Errorf("no films asked for: %+v, %v", got, err)
+	}
+
 	if _, err := offline.Search(ctx, "Forrest Gump"); err == nil {
 		t.Error("a search never made was answered without a token")
 	}
@@ -400,6 +409,11 @@ func TestShows(t *testing.T) {
 
 	if _, err := offline.Episode(ctx, 65494, 2, 1); err == nil {
 		t.Error("a season never fetched was answered without a token")
+	}
+
+	// Kept shows are read together, and one never fetched is left out, not asked for.
+	if got, err := offline.KeptShows(ctx, 65494, 1399); err != nil || len(got) != 1 || got[65494].Name != "The Crown" || got[65494].Popularity != 80.1 {
+		t.Errorf("kept shows %+v, %v", got, err)
 	}
 }
 

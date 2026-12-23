@@ -78,6 +78,26 @@ func (c *Client) Movie(ctx context.Context, id MovieID) (Movie, error) {
 	)
 }
 
+// KeptMovies is the films of ids that are kept, by id, without asking The Movie
+// Database for any: one never fetched is not in it.
+func (c *Client) KeptMovies(ctx context.Context, ids ...MovieID) (map[MovieID]Movie, error) {
+	if len(ids) == 0 {
+		return map[MovieID]Movie{}, nil
+	}
+
+	rows, err := c.db.ListMovies(ctx, int64s(ids))
+	if err != nil {
+		return nil, fmt.Errorf("reading the films kept: %w", err)
+	}
+
+	out := make(map[MovieID]Movie, len(rows))
+	for _, r := range rows {
+		out[MovieID(r.ID)] = movieFromRow(r)
+	}
+
+	return out, nil
+}
+
 // Search is the films for query, best first.
 func (c *Client) Search(ctx context.Context, query string) ([]Movie, error) {
 	return c.searchMovies(ctx, query, 0)

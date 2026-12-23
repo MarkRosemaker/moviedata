@@ -88,6 +88,16 @@ func kept[T any](read, fetch func() (T, error), write func(T) error) (T, error) 
 	return v, write(v)
 }
 
+// int64s is ids as the database keys them.
+func int64s[T ~int32](ids []T) []int64 {
+	out := make([]int64, len(ids))
+	for i, id := range ids {
+		out[i] = int64(id)
+	}
+
+	return out
+}
+
 // normalize is the query a search is kept under: two that differ in case or
 // surrounding space find the same.
 func normalize(query string) string { return strings.ToLower(strings.TrimSpace(query)) }

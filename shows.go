@@ -99,6 +99,26 @@ func (c *Client) Show(ctx context.Context, id ShowID) (Show, error) {
 	)
 }
 
+// KeptShows is the shows of ids that are kept, by id, without asking The Movie
+// Database for any: one never fetched is not in it.
+func (c *Client) KeptShows(ctx context.Context, ids ...ShowID) (map[ShowID]Show, error) {
+	if len(ids) == 0 {
+		return map[ShowID]Show{}, nil
+	}
+
+	rows, err := c.db.ListShows(ctx, int64s(ids))
+	if err != nil {
+		return nil, fmt.Errorf("reading the shows kept: %w", err)
+	}
+
+	out := make(map[ShowID]Show, len(rows))
+	for _, r := range rows {
+		out[ShowID(r.ID)] = showFromRow(r)
+	}
+
+	return out, nil
+}
+
 // seasonPoster is the poster path of season n of show id, fetching the season
 // and its episodes where it is not kept yet.
 func (c *Client) seasonPoster(ctx context.Context, id ShowID, n int32) (string, error) {

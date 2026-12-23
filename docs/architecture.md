@@ -8,8 +8,10 @@ The Movie Database's client, keeping the answer before it returns it.
 | Call | Kept as | Fetched with |
 |---|---|---|
 | `Movie(id)` | `movies` row | `GetMovie` |
+| `KeptMovies(ids...)` | `movies` rows, those kept only | nothing |
 | `Search(q)`, `Find(title, year)` | `movie_searches` row and its `movie_search_results`, each film in `movies` | `SearchMovies`, page 1 |
 | `Show(id)` | `shows` row | `GetShow` |
+| `KeptShows(ids...)` | `shows` rows, those kept only | nothing |
 | `SearchShows(q)`, `FindShow(name)` | `show_searches` row and its `show_search_results`, each show in `shows` | `SearchShows`, page 1 |
 | `Episode(id, n, e)` | `seasons` row and its `episodes` | `GetShowSeason` |
 | `Poster`, `ShowPoster`, `Still` | file `images/<name>` beside the database | `GetImage` |

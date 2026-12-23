@@ -1,6 +1,9 @@
 -- name: GetMovie :one
 SELECT * FROM movies WHERE id = ?;
 
+-- name: ListMovies :many
+SELECT * FROM movies WHERE id IN (sqlc.slice(ids));
+
 -- name: PutMovie :exec
 INSERT INTO movies (
     id, title, original_title, original_language, overview, release_date,
