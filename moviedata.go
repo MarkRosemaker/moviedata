@@ -11,9 +11,12 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"iter"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 
 	"cloud.google.com/go/civil"
 	"github.com/MarkRosemaker/moviedata/databases/data"
@@ -86,6 +89,111 @@ func kept[T any](read, fetch func() (T, error), write func(T) error) (T, error) 
 	}
 
 	return v, write(v)
+}
+
+// fetchers is how many films or shows Movies and Shows fetch at once, so that a
+// long list does not send The Movie Database all of its requests together.
+const fetchers = 4
+
+// many yields what kept reads of ids, then each of the rest as get has it, from
+// fetchers goroutines, until the caller stops; it returns once they have ended.
+func many[ID comparable, T any](ctx context.Context, ids []ID, kept func([]ID) (map[ID]T, error), get func(context.Context, ID) (T, error)) iter.Seq2[T, error] {
+	return func(yield func(T, error) bool) {
+		ids = unique(ids)
+		if len(ids) == 0 {
+			return
+		}
+
+		have, err := kept(ids)
+		if err != nil {
+			var zero T
+
+			yield(zero, err)
+
+			return
+		}
+
+		var missing []ID
+
+		for _, id := range ids {
+			v, ok := have[id]
+			if !ok {
+				missing = append(missing, id)
+			} else if !yield(v, nil) {
+				return
+			}
+		}
+
+		if len(missing) == 0 {
+			return
+		}
+
+		ctx, cancel := context.WithCancel(ctx)
+		defer cancel()
+
+		type got struct {
+			v   T
+			err error
+		}
+
+		todo, done := make(chan ID), make(chan got)
+
+		go func() {
+			defer close(todo)
+
+			for _, id := range missing {
+				select {
+				case todo <- id:
+				case <-ctx.Done():
+					return
+				}
+			}
+		}()
+
+		var wg sync.WaitGroup
+		for range min(fetchers, len(missing)) {
+			wg.Go(func() {
+				for id := range todo {
+					v, err := get(ctx, id)
+					select {
+					case done <- got{v, err}:
+					case <-ctx.Done():
+						return
+					}
+				}
+			})
+		}
+
+		go func() {
+			wg.Wait()
+			close(done)
+		}()
+
+		// Once the caller stops, the rest is read to its end, so the fetchers end before this returns.
+		stopped := false
+		for g := range done {
+			if !stopped && !yield(g.v, g.err) {
+				stopped = true
+
+				cancel()
+			}
+		}
+	}
+}
+
+// unique is ids without repeats, in their order.
+func unique[ID comparable](ids []ID) []ID {
+	seen := make(map[ID]bool, len(ids))
+
+	return slices.DeleteFunc(slices.Clone(ids), func(id ID) bool {
+		if seen[id] {
+			return true
+		}
+
+		seen[id] = true
+
+		return false
+	})
 }
 
 // int64s is ids as the database keys them.

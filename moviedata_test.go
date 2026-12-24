@@ -2,8 +2,10 @@ package moviedata
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
+	"iter"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -124,6 +126,23 @@ func withFake(f *fake) []themoviedb.ClientOption {
 	return []themoviedb.ClientOption{themoviedb.WithBearer("test"), themoviedb.WithHTTPClient(&http.Client{Transport: f})}
 }
 
+// collect is what seq yields, by id: what came, and why the rest did not.
+func collect[ID comparable, T any](seq iter.Seq2[T, error], id func(T) ID) (map[ID]T, map[ID]error) {
+	got, failed := map[ID]T{}, map[ID]error{}
+
+	for v, err := range seq {
+		if err != nil {
+			failed[id(v)] = err
+		} else {
+			got[id(v)] = v
+		}
+	}
+
+	return got, failed
+}
+
+func movieID(m Movie) MovieID { return m.ID }
+
 func newDB(t *testing.T) string {
 	t.Helper()
 
@@ -209,8 +228,43 @@ func TestMovies(t *testing.T) {
 		t.Errorf("the poster of a film The Movie Database does not have: %v", err)
 	}
 
+	// Many films come, those kept without asking, the rest fetched once and kept; one
+	// The Movie Database does not have comes with its error.
+	f.set("/movie/680", route{body: strings.NewReplacer(`"id":603`, `"id":680`, "The Matrix", "Pulp Fiction").Replace(theMatrix)})
+
+	for range 2 {
+		got, failed := collect(c.Movies(ctx, 122, 680, 1, 122), movieID)
+		if len(got) != 2 || got[122].Title != "The Lord of the Rings: The Return of the King" || got[680].Title != "Pulp Fiction" ||
+			len(failed) != 1 || !errors.Is(failed[1], fs.ErrNotExist) {
+			t.Errorf("films %+v, failed %v", got, failed)
+		}
+	}
+
+	if f.asked("/movie/122") != 0 || f.asked("/movie/680") != 1 {
+		t.Errorf("fetched the kept film %d times and the other %d times, want never and once", f.asked("/movie/122"), f.asked("/movie/680"))
+	}
+
+	// Leaving the loop early stops the fetches still to come.
+	for _, id := range []MovieID{681, 682, 683} {
+		f.set(fmt.Sprintf("/movie/%d", id), route{body: strings.Replace(theMatrix, `"id":603`, fmt.Sprintf(`"id":%d`, id), 1)})
+	}
+
+	for _, err := range c.Movies(ctx, 681, 682, 683) {
+		if err != nil {
+			t.Errorf("the first of three films: %v", err)
+		}
+
+		break
+	}
+
 	if err := c.Close(); err != nil {
 		t.Fatal(err)
+	}
+
+	for m, err := range c.Movies(ctx, 122) {
+		if err == nil {
+			t.Errorf("read %+v from a closed database", m)
+		}
 	}
 
 	t.Setenv("TMDB_API_TOKEN", "")
@@ -229,13 +283,13 @@ func TestMovies(t *testing.T) {
 		t.Error("a film never fetched was answered without a token")
 	}
 
-	// Kept films are read together, and one never fetched is left out, not asked for.
-	if got, err := offline.KeptMovies(ctx, 122, 603, 13); err != nil || len(got) != 2 || got[122].Title != "The Lord of the Rings: The Return of the King" || got[603].ReleaseDate.Year != 1999 {
-		t.Errorf("kept films %+v, %v", got, err)
+	// Without a token, the films kept still come, and one never fetched comes with why not.
+	if got, failed := collect(offline.Movies(ctx, 122, 603, 13), movieID); len(got) != 2 || got[603].ReleaseDate.Year != 1999 || failed[13] == nil {
+		t.Errorf("films offline %+v, failed %v", got, failed)
 	}
 
-	if got, err := offline.KeptMovies(ctx); err != nil || len(got) != 0 {
-		t.Errorf("no films asked for: %+v, %v", got, err)
+	if got, failed := collect(offline.Movies(ctx), movieID); len(got)+len(failed) != 0 {
+		t.Errorf("no films asked for gave %+v, %v", got, failed)
 	}
 
 	if _, err := offline.Search(ctx, "Forrest Gump"); err == nil {
@@ -411,9 +465,9 @@ func TestShows(t *testing.T) {
 		t.Error("a season never fetched was answered without a token")
 	}
 
-	// Kept shows are read together, and one never fetched is left out, not asked for.
-	if got, err := offline.KeptShows(ctx, 65494, 1399); err != nil || len(got) != 1 || got[65494].Name != "The Crown" || got[65494].Popularity != 80.1 {
-		t.Errorf("kept shows %+v, %v", got, err)
+	// Without a token, the shows kept still come, and one never fetched comes with why not.
+	if got, failed := collect(offline.Shows(ctx, 65494, 1399), func(s Show) ShowID { return s.ID }); len(got) != 1 || got[65494].Popularity != 80.1 || failed[1399] == nil {
+		t.Errorf("shows offline %+v, failed %v", got, failed)
 	}
 }
 
