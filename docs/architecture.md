@@ -8,8 +8,10 @@ The Movie Database's client, keeping the answer before it returns it.
 | Call | Kept as | Fetched with |
 |---|---|---|
 | `Movie(id)` | `movies` row | `GetMovie` |
+| `Movies(ids...)` | `movies` rows, read together, as `Movie` for the rest | `GetMovie`, a few at a time |
 | `Search(q)`, `Find(title, year)` | `movie_searches` row and its `movie_search_results`, each film in `movies` | `SearchMovies`, page 1 |
 | `Show(id)` | `shows` row | `GetShow` |
+| `Shows(ids...)` | `shows` rows, read together, as `Show` for the rest | `GetShow`, a few at a time |
 | `SearchShows(q)`, `FindShow(name)` | `show_searches` row and its `show_search_results`, each show in `shows` | `SearchShows`, page 1 |
 | `Episode(id, n, e)` | `seasons` row and its `episodes` | `GetShowSeason` |
 | `Poster`, `ShowPoster`, `Still` | file `images/<name>` beside the database | `GetImage` |
@@ -18,6 +20,9 @@ The Movie Database's client, keeping the answer before it returns it.
   keyed by what identifies it at the API. `Movie`, `Show` and `Episode` are
   this package's types with exactly those fields. A field a consumer comes to
   need is a new column, in a new migration, and a refetch of what lacks it.
+- `Movies` and `Shows` yield as an iterator, the kept first, then each fetched as it
+  comes; one that fails comes with its error and its ID. Leaving the loop cancels
+  the fetches still running, and the iterator returns once they have ended.
 - A date The Movie Database leaves empty is NULL, and the zero `civil.Date`
   in Go.
 - A season is kept with all its episodes, in one transaction, so an episode

@@ -30,7 +30,14 @@ poster, err := c.Poster(ctx, m.ID) // a file under ~/.moviedata/images
 ```
 
 What does not exist, at The Movie Database or in what it answered, is an error
-that is `fs.ErrNotExist`.
+that is `fs.ErrNotExist`. `Movies` and `Shows` get many at once, each as soon
+as it is had: those kept first, the rest fetched a few at a time.
+
+```go
+for m, err := range c.Movies(ctx, 603, 680) { // the kept first, then each fetched
+	...
+}
+```
 
 ## Additional Information
 

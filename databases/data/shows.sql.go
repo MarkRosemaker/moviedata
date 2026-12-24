@@ -7,6 +7,7 @@ package data
 
 import (
 	"context"
+	"strings"
 
 	"cloud.google.com/go/civil"
 )
@@ -101,6 +102,55 @@ func (q *Queries) ListShowSearchResults(ctx context.Context, searchID int64) ([]
 			&i.Show.VoteCount,
 			&i.Show.PosterPath,
 			&i.Show.FetchedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listShows = `-- name: ListShows :many
+SELECT id, name, original_name, original_language, overview, first_air_date, popularity, vote_average, vote_count, poster_path, fetched_at FROM shows WHERE id IN (/*SLICE:ids*/?)
+`
+
+func (q *Queries) ListShows(ctx context.Context, ids []int64) ([]Show, error) {
+	query := listShows
+	var queryParams []any
+	if len(ids) > 0 {
+		for _, v := range ids {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:ids*/?", strings.Repeat(",?", len(ids))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:ids*/?", "NULL", 1)
+	}
+	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Show
+	for rows.Next() {
+		var i Show
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.OriginalName,
+			&i.OriginalLanguage,
+			&i.Overview,
+			&i.FirstAirDate,
+			&i.Popularity,
+			&i.VoteAverage,
+			&i.VoteCount,
+			&i.PosterPath,
+			&i.FetchedAt,
 		); err != nil {
 			return nil, err
 		}

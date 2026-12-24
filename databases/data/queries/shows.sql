@@ -1,6 +1,9 @@
 -- name: GetShow :one
 SELECT * FROM shows WHERE id = ?;
 
+-- name: ListShows :many
+SELECT * FROM shows WHERE id IN (sqlc.slice(ids));
+
 -- name: PutShow :exec
 INSERT INTO shows (
     id, name, original_name, original_language, overview, first_air_date,

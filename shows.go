@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"iter"
 
 	"cloud.google.com/go/civil"
 	"github.com/MarkRosemaker/moviedata/databases/data"
@@ -97,6 +98,32 @@ func (c *Client) Show(ctx context.Context, id ShowID) (Show, error) {
 		},
 		func(s Show) error { return putShow(ctx, c.db.Queries, s) },
 	)
+}
+
+// Shows is the shows of ids, each as soon as it is had, as Movies has films.
+func (c *Client) Shows(ctx context.Context, ids ...ShowID) iter.Seq2[Show, error] {
+	return many(ctx, ids,
+		func(ids []ShowID) (map[ShowID]Show, error) {
+			rows, err := c.db.ListShows(ctx, int64s(ids))
+			if err != nil {
+				return nil, fmt.Errorf("reading the shows kept: %w", err)
+			}
+
+			kept := make(map[ShowID]Show, len(rows))
+			for _, r := range rows {
+				kept[ShowID(r.ID)] = showFromRow(r)
+			}
+
+			return kept, nil
+		},
+		func(ctx context.Context, id ShowID) (Show, error) {
+			s, err := c.Show(ctx, id)
+			if err != nil {
+				return Show{ID: id}, err
+			}
+
+			return s, nil
+		})
 }
 
 // seasonPoster is the poster path of season n of show id, fetching the season

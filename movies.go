@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"iter"
 
 	"cloud.google.com/go/civil"
 	"github.com/MarkRosemaker/moviedata/databases/data"
@@ -76,6 +77,35 @@ func (c *Client) Movie(ctx context.Context, id MovieID) (Movie, error) {
 		},
 		func(m Movie) error { return putMovie(ctx, c.db.Queries, m) },
 	)
+}
+
+// Movies is the films of ids, each as soon as it is had: those kept first, read
+// together, then the rest as Movie fetches and keeps them, a few at a time. One
+// that cannot be had comes with its error and its ID alone; where what is kept
+// cannot be read, that error comes alone. Leaving the loop stops the fetches.
+func (c *Client) Movies(ctx context.Context, ids ...MovieID) iter.Seq2[Movie, error] {
+	return many(ctx, ids,
+		func(ids []MovieID) (map[MovieID]Movie, error) {
+			rows, err := c.db.ListMovies(ctx, int64s(ids))
+			if err != nil {
+				return nil, fmt.Errorf("reading the films kept: %w", err)
+			}
+
+			kept := make(map[MovieID]Movie, len(rows))
+			for _, r := range rows {
+				kept[MovieID(r.ID)] = movieFromRow(r)
+			}
+
+			return kept, nil
+		},
+		func(ctx context.Context, id MovieID) (Movie, error) {
+			m, err := c.Movie(ctx, id)
+			if err != nil {
+				return Movie{ID: id}, err
+			}
+
+			return m, nil
+		})
 }
 
 // Search is the films for query, best first.
