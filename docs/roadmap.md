@@ -7,6 +7,11 @@ running show gains seasons and episodes. Add an age past which a row is
 fetched again (`fetched_at` is there for it), shorter for searches and
 running shows than for released films.
 
+At most six months, as
+[The Movie Database's terms](https://www.themoviedb.org/api-terms-of-use) allow
+nothing of theirs to be kept longer: neither a row nor an image, whose file says
+only by its modification time when it was fetched.
+
 ## One fetch for concurrent first requests
 
 Two goroutines asking for the same film at once both fetch it; the second
