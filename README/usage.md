@@ -32,7 +32,6 @@ for m, err := range c.Movies(ctx, 603, 680) { // the kept first, then each fetch
 }
 ```
 
-[The Movie Database's terms](https://www.themoviedb.org/api-terms-of-use) ask a
-program that shows its data to credit it, and not to keep the data longer than six
-months. Nothing kept is fetched again yet: until it is, delete `~/.moviedata` from
-time to time.
+[The Movie Database's terms](https://www.themoviedb.org/api-terms-of-use) ask that
+its data not be kept longer than six months. Nothing kept is fetched again yet:
+until it is, delete `~/.moviedata` from time to time.
