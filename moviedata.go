@@ -97,6 +97,7 @@ const fetchers = 4
 
 // many yields what kept reads of ids, then each of the rest as get has it, from
 // fetchers goroutines, until the caller stops; it returns once they have ended.
+// Where ctx is done first, each of those still to come has get's error saying so.
 func many[ID comparable, T any](ctx context.Context, ids []ID, kept func([]ID) (map[ID]T, error), get func(context.Context, ID) (T, error)) iter.Seq2[T, error] {
 	return func(yield func(T, error) bool) {
 		ids = unique(ids)
@@ -136,7 +137,7 @@ func many[ID comparable, T any](ctx context.Context, ids []ID, kept func([]ID) (
 			err error
 		}
 
-		todo, done := make(chan ID), make(chan got)
+		todo, done, left := make(chan ID), make(chan got), make(chan struct{})
 
 		go func() {
 			defer close(todo)
@@ -144,7 +145,7 @@ func many[ID comparable, T any](ctx context.Context, ids []ID, kept func([]ID) (
 			for _, id := range missing {
 				select {
 				case todo <- id:
-				case <-ctx.Done():
+				case <-left:
 					return
 				}
 			}
@@ -157,7 +158,7 @@ func many[ID comparable, T any](ctx context.Context, ids []ID, kept func([]ID) (
 					v, err := get(ctx, id)
 					select {
 					case done <- got{v, err}:
-					case <-ctx.Done():
+					case <-left:
 						return
 					}
 				}
@@ -175,6 +176,7 @@ func many[ID comparable, T any](ctx context.Context, ids []ID, kept func([]ID) (
 			if !stopped && !yield(g.v, g.err) {
 				stopped = true
 
+				close(left)
 				cancel()
 			}
 		}

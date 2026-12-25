@@ -21,8 +21,9 @@ The Movie Database's client, keeping the answer before it returns it.
   this package's types with exactly those fields. A field a consumer comes to
   need is a new column, in a new migration, and a refetch of what lacks it.
 - `Movies` and `Shows` yield as an iterator, the kept first, then each fetched as it
-  comes; one that fails comes with its error and its ID. Leaving the loop cancels
-  the fetches still running, and the iterator returns once they have ended.
+  comes; one that fails, as where the context is done first, comes with its error
+  and its ID. Leaving the loop cancels the fetches still running, and the iterator
+  returns once they have ended.
 - A date The Movie Database leaves empty is NULL, and the zero `civil.Date`
   in Go.
 - A season is kept with all its episodes, in one transaction, so an episode
@@ -38,8 +39,9 @@ The Movie Database's client, keeping the answer before it returns it.
 - A 404 from The Movie Database is wrapped as `fs.ErrNotExist`, as is an
   episode a season lacks or a poster a film lacks.
 
-The calls and fields are those `private-file-vault` uses: add to them as the
-next consumer needs.
+The calls and fields are those its consumers use: add to them as the next one
+needs. [Building a cache layer over a REST API](cache-layer.md) says what was
+settled here for the next such repository.
 
 ## Package `databases/data`
 

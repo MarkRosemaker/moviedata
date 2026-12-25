@@ -81,8 +81,9 @@ func (c *Client) Movie(ctx context.Context, id MovieID) (Movie, error) {
 
 // Movies is the films of ids, each as soon as it is had: those kept first, read
 // together, then the rest as Movie fetches and keeps them, a few at a time. One
-// that cannot be had comes with its error and its ID alone; where what is kept
-// cannot be read, that error comes alone. Leaving the loop stops the fetches.
+// that cannot be had, as where ctx is done first, comes with its error and its ID
+// alone; where what is kept cannot be read, that error comes alone. Leaving the
+// loop stops the fetches.
 func (c *Client) Movies(ctx context.Context, ids ...MovieID) iter.Seq2[Movie, error] {
 	return many(ctx, ids,
 		func(ids []MovieID) (map[MovieID]Movie, error) {

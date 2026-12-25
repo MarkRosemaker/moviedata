@@ -1,6 +1,7 @@
 package moviedata
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -11,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/go-api-libs/themoviedb/pkg/themoviedb"
@@ -294,6 +296,50 @@ func TestMovies(t *testing.T) {
 
 	if _, err := offline.Search(ctx, "Forrest Gump"); err == nil {
 		t.Error("a search never made was answered without a token")
+	}
+}
+
+// cancelling is a fake whose third request cancels the context it is asked with.
+type cancelling struct {
+	*fake
+
+	asked  atomic.Int32
+	cancel context.CancelFunc
+}
+
+func (c *cancelling) RoundTrip(r *http.Request) (*http.Response, error) {
+	if c.asked.Add(1) == 3 {
+		c.cancel()
+	}
+
+	if err := r.Context().Err(); err != nil {
+		return nil, err
+	}
+
+	return c.fake.RoundTrip(r)
+}
+
+// Where the context is done while films are still to come, each of them comes
+// with its error, so that none is missing unnoticed.
+func TestMoviesCancelled(t *testing.T) {
+	routes := map[string]route{}
+
+	var ids []MovieID
+
+	for id := MovieID(1000); id < 1020; id++ {
+		ids = append(ids, id)
+		routes[fmt.Sprintf("/movie/%d", id)] = route{body: strings.Replace(theMatrix, `"id":603`, fmt.Sprintf(`"id":%d`, id), 1)}
+	}
+
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+
+	c := openTest(t, newDB(t), themoviedb.WithBearer("test"),
+		themoviedb.WithHTTPClient(&http.Client{Transport: &cancelling{fake: newFake(routes), cancel: cancel}}))
+
+	got, failed := collect(c.Movies(ctx, ids...), movieID)
+	if len(got)+len(failed) != len(ids) {
+		t.Errorf("%d films and %d failures of %d asked for", len(got), len(failed), len(ids))
 	}
 }
 
