@@ -5,7 +5,7 @@ go 1.27.3
 require (
 	cloud.google.com/go v0.123.0
 	github.com/go-api-libs/api v0.0.0-20261225200142-94f1df7726b9
-	github.com/go-api-libs/themoviedb v0.0.0-20261225200846-8c4ca66cfbcb
+	github.com/go-api-libs/themoviedb v0.0.0-20261225230707-b1961909b5be
 	github.com/ncruces/go-sqlite3 v0.39.0
 )
 
