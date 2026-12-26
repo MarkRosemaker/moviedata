@@ -7,12 +7,12 @@ github.com/MarkRosemaker/cassette
 # github.com/MarkRosemaker/jsonutil v0.0.0-20261225195729-3c4f7b9d976b
 ## explicit; go 1.27
 github.com/MarkRosemaker/jsonutil
-# github.com/go-api-libs/api v0.0.0-20261225200142-94f1df7726b9
+# github.com/go-api-libs/api v0.0.0-20261226005346-f0e45007ef9b
 ## explicit; go 1.27
 github.com/go-api-libs/api
 github.com/go-api-libs/api/send
 github.com/go-api-libs/api/server
-# github.com/go-api-libs/themoviedb v0.0.0-20261225230707-b1961909b5be
+# github.com/go-api-libs/themoviedb v0.0.0-20261226005659-112670161436
 ## explicit; go 1.27.3
 github.com/go-api-libs/themoviedb/pkg/themoviedb
 # github.com/ncruces/go-sqlite3 v0.39.0
