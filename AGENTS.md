@@ -195,6 +195,11 @@ ideas to it outside any conversation.
   client with `NewClient(WithDebugFile("debug/<library>.json"))`, so a
   response it cannot decode is recorded there, for the library to learn
   from. No other option: no HTTP client of your own, no key passed in.
+- Where the owner hands you a debug file this repository wrote and asks you
+  to action it, follow devtool's
+  [action-interactions skill](https://github.com/MarkRosemaker/devtool/blob/main/.claude/skills/action-interactions/SKILL.md):
+  teach the library each answer, in its own repository, then adapt this one
+  to the updated responses.
 - Credentials come from the environment variable the library reads, which
   `NewClient`'s documentation names. `NewClient` fails without them, so
   there is nothing to check here.
