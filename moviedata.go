@@ -1,4 +1,5 @@
-// Package moviedata looks films and shows up at The Movie Database and keeps
+// Package moviedata looks films and shows up at The Movie Database, and shows at
+// TVmaze too, which has some The Movie Database lacks, and keeps
 // what it finds: the fields of them that are read, and searches, in a SQLite
 // database, their images as files beside it. What is once fetched is answered
 // from there ever after, so a program asks this package, never The Movie
@@ -17,19 +18,21 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"cloud.google.com/go/civil"
 	"github.com/MarkRosemaker/moviedata/databases/data"
 	"github.com/go-api-libs/api"
 	"github.com/go-api-libs/themoviedb/pkg/themoviedb"
+	"github.com/go-api-libs/tvmaze/pkg/tvmaze"
 )
 
 // DebugFile is where the responses the client cannot decode are added, for it
 // to learn from, relative to the working directory.
 const DebugFile = "debug/themoviedb.json"
 
-// Client answers from what it keeps, and fetches from The Movie Database what
-// it does not keep yet.
+// Client answers from what it keeps, and fetches from The Movie Database, or
+// TVmaze where a call says so, what it does not keep yet.
 //
 // Where something does not exist, at The Movie Database or among a season's
 // episodes or a film's images, the error it returns is [fs.ErrNotExist].
@@ -39,6 +42,12 @@ type Client struct {
 
 	cli    *themoviedb.Client
 	cliErr error
+
+	maze  *tvmaze.Client
+	every time.Duration // between two calls to TVmaze
+
+	mu   sync.Mutex
+	next time.Time // when TVmaze may be called next
 }
 
 // Path is where the database lives by default: data.db in ~/.moviedata. Its
@@ -49,12 +58,17 @@ func Path() (string, error) { return data.Path() }
 // keeps images in the directory beside it.
 //
 // Without TMDB_API_TOKEN set it still opens:
-// what is kept is answered, and fetching what is not fails.
+// what is kept is answered, and fetching what is not fails. TVmaze needs no token.
 func Open(ctx context.Context, path string) (*Client, error) {
-	return open(ctx, path, themoviedb.WithDebugFile(DebugFile))
+	maze, err := tvmaze.NewClient(tvmaze.WithDebugFile(TVmazeDebugFile))
+	if err != nil {
+		return nil, err
+	}
+
+	return open(ctx, path, maze, tvmazeEvery, themoviedb.WithDebugFile(DebugFile))
 }
 
-func open(ctx context.Context, path string, opts ...themoviedb.ClientOption) (*Client, error) {
+func open(ctx context.Context, path string, maze *tvmaze.Client, every time.Duration, opts ...themoviedb.ClientOption) (*Client, error) {
 	db, err := data.Open(ctx, path)
 	if err != nil {
 		return nil, err
@@ -62,7 +76,7 @@ func open(ctx context.Context, path string, opts ...themoviedb.ClientOption) (*C
 
 	cli, cliErr := themoviedb.NewClient(opts...)
 
-	return &Client{db: db, dir: filepath.Dir(path), cli: cli, cliErr: cliErr}, nil
+	return &Client{db: db, dir: filepath.Dir(path), cli: cli, cliErr: cliErr, maze: maze, every: every}, nil
 }
 
 // Close closes the database.

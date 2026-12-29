@@ -14,9 +14,17 @@ and the ids it found, and each poster and still is downloaded once into the `ima
 directory beside the database. After that, the answer comes from there, offline and
 without a token.
 
+Shows are looked up at [TVmaze](https://www.tvmaze.com) too, through
+[go-api-libs/tvmaze](https://github.com/go-api-libs/tvmaze), without a token:
+`SearchTVmaze`, `TVmazeShow` and `TVmazeEpisodes` answer for shows The Movie Database
+lacks, and `ShowIDs` and `MovieIMDbID` say what a show or a film is called at TVmaze,
+IMDb and TheTVDB. TVmaze has no films. It licenses its data under
+[CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/): a program that shows it
+links to it, as to a show's `URL`.
+
 A program uses this package, never `themoviedb` directly: `Movie`, `Show` and
 `Episode` are this package's own, and it takes no client options: responses
-the client cannot decode go to `debug/themoviedb.json`.
+the clients cannot decode go to `debug/themoviedb.json` and `debug/tvmaze.json`.
 
 ## Usage
 

@@ -9,25 +9,32 @@ import (
 	"path/filepath"
 )
 
-// image is the file the image at The Movie Database's imgPath is kept in,
-// under images beside the database, fetched the first time it is asked for.
+// image is the file the image at The Movie Database's imgPath is kept in.
 func (c *Client) image(ctx context.Context, imgPath string) (string, error) {
+	return c.keepImage("", imgPath, func() (io.ReadCloser, error) {
+		cli, err := c.client()
+		if err != nil {
+			return nil, err
+		}
+
+		return cli.GetImage(ctx, imgPath)
+	})
+}
+
+// keepImage is the file the image at imgPath is kept in, under images beside the
+// database, named by its last element after prefix; get gets it the first time.
+func (c *Client) keepImage(prefix, imgPath string, get func() (io.ReadCloser, error)) (string, error) {
 	name := path.Base(imgPath)
 	if name == "." || name == "/" || name == ".." {
 		return "", fmt.Errorf("image path %q names no file", imgPath)
 	}
 
-	p := filepath.Join(c.dir, "images", name)
+	p := filepath.Join(c.dir, "images", prefix+name)
 	if _, err := os.Stat(p); err == nil {
 		return p, nil
 	}
 
-	cli, err := c.client()
-	if err != nil {
-		return "", err
-	}
-
-	img, err := cli.GetImage(ctx, imgPath)
+	img, err := get()
 	if err != nil {
 		return "", fmt.Errorf("getting %s: %w", imgPath, notFound(err))
 	}

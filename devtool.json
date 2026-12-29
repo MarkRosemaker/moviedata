@@ -1,7 +1,7 @@
 {
-	"description": "A Go library that looks films and shows up at The Movie Database and keeps what it finds, posters included, so that the next time the answer comes from your own disk, offline.",
+	"description": "A Go library that looks films and shows up at The Movie Database and TVmaze and keeps what it finds, posters included, so that the next time the answer comes from your own disk, offline.",
 	"coverage": 86.3,
-	"devtoolVersion": "v0.0.0-20261228214205-57d0977d05cf",
+	"devtoolVersion": "v0.0.0-20261229162539-c1932bbce989",
 	"kind": "library",
 	"reviewed": "2026-12-25T13:09:34Z",
 	"tools": {
