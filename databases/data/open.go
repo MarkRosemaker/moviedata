@@ -5,28 +5,13 @@ package data
 import (
 	"context"
 	"database/sql"
-	"errors"
-	"fmt"
-	"log/slog"
 	"os"
 	"path/filepath"
-	"strings"
-	"time"
 
 	_ "github.com/ncruces/go-sqlite3/driver"
-)
 
-// options configure every connection:
-//
-//   - foreign_keys: SQLite ignores the references in a schema unless told not to.
-//   - busy_timeout: a writer that finds the lock taken waits, up to five
-//     seconds, rather than failing at once.
-//   - WAL: readers and the writer do not block each other.
-//   - txlock=immediate: a transaction takes the write lock when it begins, so
-//     two read-modify-write transactions wait for each other rather than one
-//     failing after it has read.
-const options = "_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)" +
-	"&_pragma=journal_mode(WAL)&_txlock=immediate"
+	"github.com/MarkRosemaker/webapp/database/sqlite"
+)
 
 // DB is this database, open: every query sqlc generated, and Close.
 type DB struct {
@@ -47,26 +32,24 @@ func Path() (string, error) {
 }
 
 // Open opens the database at path, creating it and its directory where they
-// do not exist yet, and brings it up to date with [Migrate].
+// do not exist yet, and brings it up to date with [Migrate], as
+// [sqlite.Open] does.
 //
 // A test opens one of its own the same way, in a directory of its own:
 //
 //	db, err := data.Open(ctx, filepath.Join(t.TempDir(), "data.db"))
 func Open(ctx context.Context, path string) (*DB, error) {
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return nil, fmt.Errorf("creating the directory for %s: %w", path, err)
-	}
-
-	db, err := sql.Open("sqlite3", "file:"+path+"?"+options)
+	db, err := sqlite.Open(ctx, sqlite.Config{
+		Name:       "data",
+		Driver:     "sqlite3",
+		Path:       path,
+		Migrations: Migrations,
+	})
 	if err != nil {
-		return nil, fmt.Errorf("opening %s: %w", path, err)
+		return nil, err
 	}
 
-	if err := Migrate(ctx, db); err != nil {
-		return nil, errors.Join(fmt.Errorf("migrating %s: %w", path, err), db.Close())
-	}
-
-	return &DB{Queries: New(logged{db}), db: db}, nil
+	return &DB{Queries: New(sqlite.Logged("data", db)), db: db}, nil
 }
 
 // Close closes the database.
@@ -77,86 +60,7 @@ func (d *DB) Close() error { return d.db.Close() }
 func (d *DB) DB() *sql.DB { return d.db }
 
 // WithTx runs fn in a transaction: everything it writes lands together, or
-// none of it does.
+// none of it does. Its queries are logged as every other is.
 func (d *DB) WithTx(ctx context.Context, fn func(*Queries) error) error {
-	tx, err := d.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-
-	if err := fn(New(logged{tx})); err != nil {
-		return errors.Join(err, tx.Rollback())
-	}
-
-	return tx.Commit()
-}
-
-// logged logs every query run through it: its name, how long it took and how
-// it failed, never its arguments, which are the data the database holds.
-type logged struct{ DBTX }
-
-func (l logged) ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error) {
-	start := time.Now()
-	res, err := l.DBTX.ExecContext(ctx, query, args...)
-	logQuery(ctx, query, start, err)
-
-	return res, err
-}
-
-func (l logged) QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error) {
-	start := time.Now()
-	rows, err := l.DBTX.QueryContext(ctx, query, args...)
-	logQuery(ctx, query, start, err)
-
-	return rows, err
-}
-
-func (l logged) QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row {
-	start := time.Now()
-	row := l.DBTX.QueryRowContext(ctx, query, args...)
-	logQuery(ctx, query, start, row.Err())
-
-	return row
-}
-
-// slowQuery is how long a query may take before it is logged as slow.
-const slowQuery = 250 * time.Millisecond
-
-// logQuery logs a query at debug level, and at warning level where it failed
-// or was slow. A row that is not there is an answer, not a failure.
-func logQuery(ctx context.Context, query string, start time.Time, err error) {
-	took := time.Since(start)
-	attrs := []slog.Attr{
-		slog.String("database", "data"),
-		slog.String("query", queryName(query)),
-		slog.Duration("took", took),
-	}
-
-	switch {
-	case err != nil && !errors.Is(err, sql.ErrNoRows):
-		slog.LogAttrs(ctx, slog.LevelWarn, "query failed", append(attrs, slog.Any("error", err))...)
-	case took > slowQuery:
-		slog.LogAttrs(ctx, slog.LevelWarn, "slow query", attrs...)
-	default:
-		slog.LogAttrs(ctx, slog.LevelDebug, "query", attrs...)
-	}
-}
-
-// queryName is the name sqlc gives a query in the comment it begins with,
-// "-- name: ListItems :many", or for a statement sqlc did not write, such as
-// a transaction's begin, its first word, which holds none of its values.
-func queryName(query string) string {
-	name, ok := strings.CutPrefix(query, "-- name: ")
-	if !ok {
-		if words := strings.Fields(query); len(words) > 0 {
-			return strings.ToLower(words[0])
-		}
-
-		return "query"
-	}
-
-	name, _, _ = strings.Cut(name, " ")
-	name, _, _ = strings.Cut(name, "\n")
-
-	return name
+	return sqlite.WithTx(ctx, d.db, func(tx *sql.Tx) error { return fn(New(sqlite.Logged("data", tx))) })
 }
