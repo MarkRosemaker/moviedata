@@ -7,7 +7,7 @@ github.com/MarkRosemaker/cassette
 # github.com/MarkRosemaker/jsonutil v0.0.0-20261229204611-a7418da05b23
 ## explicit; go 1.27
 github.com/MarkRosemaker/jsonutil
-# github.com/MarkRosemaker/webapp v0.0.0-20261229170331-82576622035c
+# github.com/MarkRosemaker/webapp v0.0.0-20261229204622-6037e54e633b
 ## explicit; go 1.27.3
 github.com/MarkRosemaker/webapp/database
 github.com/MarkRosemaker/webapp/database/sqlite
