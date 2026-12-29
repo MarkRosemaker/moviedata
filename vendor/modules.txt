@@ -7,7 +7,7 @@ github.com/MarkRosemaker/cassette
 # github.com/MarkRosemaker/jsonutil v0.0.0-20261225195729-3c4f7b9d976b
 ## explicit; go 1.27
 github.com/MarkRosemaker/jsonutil
-# github.com/MarkRosemaker/webapp v0.0.0-20261229161718-2351748f0bc0
+# github.com/MarkRosemaker/webapp v0.0.0-20261229170331-82576622035c
 ## explicit; go 1.27.3
 github.com/MarkRosemaker/webapp/database
 github.com/MarkRosemaker/webapp/database/sqlite
@@ -16,10 +16,10 @@ github.com/MarkRosemaker/webapp/database/sqlite
 github.com/go-api-libs/api
 github.com/go-api-libs/api/send
 github.com/go-api-libs/api/server
-# github.com/go-api-libs/themoviedb v0.0.0-20261229051351-51f6f1166286
+# github.com/go-api-libs/themoviedb v0.0.0-20261229140227-331422c35ae8
 ## explicit; go 1.27.3
 github.com/go-api-libs/themoviedb/pkg/themoviedb
-# github.com/go-api-libs/tvmaze v0.0.0-20261229164849-e0fdf8fd5ff9
+# github.com/go-api-libs/tvmaze v0.0.0-20261229170624-66d7c23e4bae
 ## explicit; go 1.27.5
 github.com/go-api-libs/tvmaze/pkg/tvmaze
 # github.com/ncruces/go-sqlite3 v0.39.1
