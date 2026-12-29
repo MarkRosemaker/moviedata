@@ -141,11 +141,11 @@ type Episode struct {
 	// The episode's title.
 	Name string `json:"name"`
 	// Its number in the season; null for a special.
-	Number int `json:"number"`
+	Number *int `json:"number"`
 	// How TVmaze's users rate it.
 	Rating Rating `json:"rating"`
 	// How many minutes it lasts.
-	Runtime int `json:"runtime"`
+	Runtime *int `json:"runtime"`
 	// The number of the season it is in.
 	Season int `json:"season"`
 	// What the episode is about, in HTML.
@@ -215,9 +215,9 @@ type ExternalIDs struct {
 	// The show's ID on IMDb.
 	IMDb string `json:"imdb"`
 	// The show's ID on TheTVDB.
-	TheTVDB int `json:"thetvdb"`
+	TheTVDB *int `json:"thetvdb"`
 	// The show's ID on TVRage, which has closed.
-	TVRage int `json:"tvrage"`
+	TVRage *int `json:"tvrage"`
 }
 
 // Where an image is, resized and as uploaded; null where there is none.
@@ -330,7 +330,7 @@ func (v PersonMatches) unknownEnum() bool {
 // How TVmaze's users rate it.
 type Rating struct {
 	// The average rating, out of 10; null where there is none.
-	Average float64 `json:"average"`
+	Average *float64 `json:"average"`
 }
 
 // An episode in the schedule, with the show it belongs to.
@@ -350,11 +350,11 @@ type ScheduledEpisode struct {
 	// The episode's title.
 	Name string `json:"name"`
 	// Its number in the season; null for a special.
-	Number int `json:"number"`
+	Number *int `json:"number"`
 	// How TVmaze's users rate it.
 	Rating Rating `json:"rating"`
 	// How many minutes it lasts.
-	Runtime int `json:"runtime"`
+	Runtime *int `json:"runtime"`
 	// The number of the season it is in.
 	Season int `json:"season"`
 	// A show on TVmaze.
@@ -394,7 +394,7 @@ type Show struct {
 	// Where the API has the show and its latest and next episodes, each left out where there is none.
 	Links ShowLinks `json:"_links"`
 	// How many minutes an episode lasts on average.
-	AverageRuntime int `json:"averageRuntime"`
+	AverageRuntime *int `json:"averageRuntime"`
 	// A country.
 	DVDCountry Country `json:"dvdCountry"`
 	// The day its last episode aired; null while it is not over.
@@ -420,7 +420,7 @@ type Show struct {
 	// How TVmaze's users rate it.
 	Rating Rating `json:"rating"`
 	// How many minutes an episode is scheduled for; null where none is set.
-	Runtime int `json:"runtime"`
+	Runtime *int `json:"runtime"`
 	// When a show airs in a week.
 	Schedule AirSchedule `json:"schedule"`
 	// Whether it is still made.
