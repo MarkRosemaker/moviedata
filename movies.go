@@ -177,7 +177,12 @@ func (c *Client) searchMovies(ctx context.Context, query string, year int) ([]Mo
 		return nil, err
 	}
 
-	res, err := cli.SearchMovies(ctx, themoviedb.SearchMoviesParams{Query: key.Query, Year: year})
+	params := themoviedb.SearchMoviesParams{Query: key.Query}
+	if year != 0 {
+		params.Year = &year
+	}
+
+	res, err := cli.SearchMovies(ctx, params)
 	if err != nil {
 		return nil, fmt.Errorf("searching for the film %q: %w", query, err)
 	}

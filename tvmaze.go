@@ -47,8 +47,8 @@ type TVmazeShow struct {
 func tvmazeShowFromAPI(s tvmaze.Show) TVmazeShow {
 	return TVmazeShow{
 		ID: TVmazeID(s.ID), Name: s.Name, Language: s.Language, Overview: plainText(s.Summary), FirstAirDate: s.Premiered,
-		Popularity: s.Weight, VoteAverage: s.Rating.Average, PosterURL: s.Image.Original.String(), URL: s.URL.String(),
-		IMDbID: s.Externals.IMDb, TVDBID: s.Externals.TheTVDB,
+		Popularity: s.Weight, VoteAverage: orZero(s.Rating.Average), PosterURL: s.Image.Original.String(), URL: s.URL.String(),
+		IMDbID: s.Externals.IMDb, TVDBID: orZero(s.Externals.TheTVDB),
 	}
 }
 
@@ -265,14 +265,14 @@ func (c *Client) keepTVmazeEpisodes(ctx context.Context, id TVmazeID, by civil.D
 				}
 
 				for _, ep := range eps {
-					if ep.Number == 0 {
+					if orZero(ep.Number) == 0 {
 						continue
 					}
 
 					if err := tx.PutTVmazeEpisode(ctx, data.PutTVmazeEpisodeParams{
-						ShowID: int64(id), SeasonNumber: int64(ep.Season), EpisodeNumber: int64(ep.Number),
-						Name: ep.Name, Overview: plainText(ep.Summary), AirDate: nullDate(ep.AirDate), Runtime: int64(ep.Runtime),
-						VoteAverage: ep.Rating.Average, StillUrl: ep.Image.Original.String(), Url: ep.URL.String(),
+						ShowID: int64(id), SeasonNumber: int64(ep.Season), EpisodeNumber: int64(*ep.Number),
+						Name: ep.Name, Overview: plainText(ep.Summary), AirDate: nullDate(ep.AirDate), Runtime: int64(orZero(ep.Runtime)),
+						VoteAverage: orZero(ep.Rating.Average), StillUrl: ep.Image.Original.String(), Url: ep.URL.String(),
 					}); err != nil {
 						return err
 					}
@@ -320,4 +320,14 @@ func (c *Client) tvmazeImage(ctx context.Context, rawURL string) (string, error)
 	}
 
 	return c.keepImage("tvmaze-", u.Path, func() (io.ReadCloser, error) { return c.maze.GetImage(ctx, *u) })
+}
+
+// orZero is what p points to, or the zero value where TVmaze answered null.
+func orZero[T any](p *T) T {
+	if p == nil {
+		var zero T
+		return zero
+	}
+
+	return *p
 }
