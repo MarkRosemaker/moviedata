@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"iter"
+	"time"
 
 	"cloud.google.com/go/civil"
 	"github.com/MarkRosemaker/moviedata/databases/data"
@@ -129,22 +130,32 @@ func (c *Client) Shows(ctx context.Context, ids ...ShowID) iter.Seq2[Show, error
 // seasonPoster is the poster path of season n of show id, fetching the season
 // and its episodes where it is not kept yet.
 func (c *Client) seasonPoster(ctx context.Context, id ShowID, n int32) (string, error) {
-	return kept(
-		func() (string, error) {
-			return c.db.GetSeasonPoster(ctx, data.GetSeasonPosterParams{ShowID: int64(id), SeasonNumber: int64(n)})
+	if err := c.keepSeason(ctx, id, n, civil.Date{}); err != nil {
+		return "", err
+	}
+
+	return c.db.GetSeasonPoster(ctx, data.GetSeasonPosterParams{ShowID: int64(id), SeasonNumber: int64(n)})
+}
+
+// keepSeason keeps season n of show id and its episodes, as they are by the day by.
+func (c *Client) keepSeason(ctx context.Context, id ShowID, n int32, by civil.Date) error {
+	return c.current(
+		by,
+		func() (time.Time, error) {
+			return c.db.GetSeasonFetchedAt(ctx, data.GetSeasonFetchedAtParams{ShowID: int64(id), SeasonNumber: int64(n)})
 		},
-		func() (string, error) {
+		func() error {
 			cli, err := c.client()
 			if err != nil {
-				return "", err
+				return err
 			}
 
 			d, err := cli.GetShowSeason(ctx, themoviedb.ShowID(id), n, nil)
 			if err != nil {
-				return "", fmt.Errorf("getting season %d of show %d: %w", n, id, notFound(err))
+				return fmt.Errorf("getting season %d of show %d: %w", n, id, notFound(err))
 			}
 
-			return d.PosterPath, c.db.WithTx(ctx, func(tx *data.Queries) error {
+			return c.db.WithTx(ctx, func(tx *data.Queries) error {
 				if err := tx.PutSeason(ctx, data.PutSeasonParams{
 					ShowID: int64(id), SeasonNumber: int64(n), PosterPath: d.PosterPath,
 				}); err != nil {
@@ -168,7 +179,6 @@ func (c *Client) seasonPoster(ctx context.Context, id ShowID, n int32) (string, 
 				return nil
 			})
 		},
-		func(string) error { return nil },
 	)
 }
 

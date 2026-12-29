@@ -16,6 +16,7 @@ import (
 	"testing"
 
 	"github.com/go-api-libs/themoviedb/pkg/themoviedb"
+	"github.com/go-api-libs/tvmaze/pkg/tvmaze"
 )
 
 // fake answers as The Movie Database would, from routes keyed by path (and
@@ -38,7 +39,9 @@ func newFake(routes map[string]route) *fake {
 
 func (f *fake) RoundTrip(r *http.Request) (*http.Response, error) {
 	key, typ := strings.TrimPrefix(r.URL.Path, "/3"), "application/json"
-	if r.URL.Host == "image.tmdb.org" {
+	if r.URL.Host == "static.tvmaze.com" {
+		key, typ = "img"+r.URL.Path, "image/jpeg"
+	} else if r.URL.Host == "image.tmdb.org" {
 		key, typ = "img"+strings.TrimPrefix(r.URL.Path, "/t/p/original"), "image/jpeg"
 	} else if y := r.URL.Query().Get("year"); y != "" {
 		key += "?year=" + y
@@ -114,7 +117,19 @@ func results(items ...string) string {
 func openTest(t *testing.T, path string, opts ...themoviedb.ClientOption) *Client {
 	t.Helper()
 
-	c, err := open(t.Context(), path, opts...)
+	return openWithTVmaze(t, path, newFake(nil), opts...)
+}
+
+// openWithTVmaze has TVmaze answer as maze.
+func openWithTVmaze(t *testing.T, path string, maze *fake, opts ...themoviedb.ClientOption) *Client {
+	t.Helper()
+
+	cli, err := tvmaze.NewClient(tvmaze.WithHTTPClient(&http.Client{Transport: maze}))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	c, err := open(t.Context(), path, cli, 0, opts...)
 	if err != nil {
 		t.Fatal(err)
 	}

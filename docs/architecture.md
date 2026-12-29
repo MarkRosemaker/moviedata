@@ -3,7 +3,7 @@
 ## Package `moviedata`
 
 `Client` answers each call from the database where it can, and otherwise from
-The Movie Database's client, keeping the answer before it returns it.
+The Movie Database's client, or TVmaze's, keeping the answer before it returns it.
 
 | Call | Kept as | Fetched with |
 |---|---|---|
@@ -14,7 +14,14 @@ The Movie Database's client, keeping the answer before it returns it.
 | `Shows(ids...)` | `shows` rows, read together, as `Show` for the rest | `GetShow`, a few at a time |
 | `SearchShows(q)`, `FindShow(name)` | `show_searches` row and its `show_search_results`, each show in `shows` | `SearchShows`, page 1 |
 | `Episode(id, n, e)` | `seasons` row and its `episodes` | `GetShowSeason` |
+| `EpisodesAired(id, day)` | `show_season_lists` row and its `show_seasons`, then the season as `Episode` | `GetShow`, `GetShowSeason` |
 | `Poster`, `ShowPoster`, `Still` | file `images/<name>` beside the database | `GetImage` |
+| `MovieIMDbID(id)` | `movie_ids` row | `GetMovie` |
+| `ShowIDs(id)` | `show_ids` row, and a `SearchTVmaze` of its name | `TvSeriesExternalIDs` |
+| `SearchTVmaze(q)` | `tvmaze_searches` row and its `tvmaze_search_results`, each show in `tvmaze_shows` | TVmaze's `SearchShows` |
+| `TVmazeShow(id)` | `tvmaze_shows` row | TVmaze's `GetShow` |
+| `TVmazeEpisodes(id, by)`, `TVmazeEpisode(id, n, e)` | `tvmaze_episode_lists` row and its `tvmaze_episodes` | TVmaze's `ListEpisodes` |
+| `TVmazePoster`, `TVmazeStill` | file `images/tvmaze-<name>` | TVmaze's `GetImage` |
 
 - A row holds, as columns of their own, only the fields a consumer reads,
   keyed by what identifies it at the API. `Movie`, `Show` and `Episode` are
@@ -24,6 +31,17 @@ The Movie Database's client, keeping the answer before it returns it.
   comes; one that fails, as where the context is done first, comes with its error
   and its ID. Leaving the loop cancels the fetches still running, and the iterator
   returns once they have ended.
+- TVmaze is for the shows The Movie Database lacks, and to find an episode by its
+  title: it lists all of a show's at once. It has no films. Its ids and its seasons'
+  numbers are its own (a daily show's season is its year), so an episode is carried
+  from one to the other by the day it aired, never by its number. Calls to it begin
+  half a second apart, as it allows 20 in 10 seconds.
+- `ShowIDs` takes for TVmaze's show the one of the name with the same id at IMDb or
+  TheTVDB, or, where TVmaze knows neither, the same first day; a name alone is not
+  enough.
+- `EpisodesAired` and `TVmazeEpisodes` are asked for a day: a list kept before it is
+  fetched again, as it cannot say what aired since. Where that fails, what is kept
+  answers.
 - A date The Movie Database leaves empty is NULL, and the zero `civil.Date`
   in Go.
 - A season is kept with all its episodes, in one transaction, so an episode

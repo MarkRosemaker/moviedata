@@ -36,6 +36,11 @@ type Movie struct {
 	FetchedAt        time.Time
 }
 
+type MovieID struct {
+	MovieID int64
+	ImdbID  string
+}
+
 type MovieSearch struct {
 	ID        int64
 	Query     string
@@ -70,6 +75,12 @@ type Show struct {
 	FetchedAt        time.Time
 }
 
+type ShowID struct {
+	ShowID int64
+	ImdbID string
+	TvdbID int64
+}
+
 type ShowSearch struct {
 	ID        int64
 	Query     string
@@ -80,4 +91,60 @@ type ShowSearchResult struct {
 	SearchID int64
 	Rank     int64
 	ShowID   int64
+}
+
+type ShowSeason struct {
+	ShowID       int64
+	SeasonNumber int64
+	AirDate      *civil.Date
+}
+
+type ShowSeasonList struct {
+	ShowID    int64
+	FetchedAt time.Time
+}
+
+type TvmazeEpisode struct {
+	ShowID        int64
+	SeasonNumber  int64
+	EpisodeNumber int64
+	Name          string
+	Overview      string
+	AirDate       *civil.Date
+	Runtime       int64
+	VoteAverage   float64
+	StillUrl      string
+	Url           string
+}
+
+type TvmazeEpisodeList struct {
+	ShowID    int64
+	FetchedAt time.Time
+}
+
+type TvmazeSearch struct {
+	ID        int64
+	Query     string
+	FetchedAt time.Time
+}
+
+type TvmazeSearchResult struct {
+	SearchID int64
+	Rank     int64
+	ShowID   int64
+}
+
+type TvmazeShow struct {
+	ID           int64
+	Name         string
+	Language     string
+	Overview     string
+	FirstAirDate *civil.Date
+	Popularity   int64
+	VoteAverage  float64
+	PosterUrl    string
+	Url          string
+	ImdbID       string
+	TvdbID       int64
+	FetchedAt    time.Time
 }

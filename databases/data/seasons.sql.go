@@ -7,6 +7,7 @@ package data
 
 import (
 	"context"
+	"time"
 
 	"cloud.google.com/go/civil"
 )
@@ -22,6 +23,15 @@ type ClearEpisodesParams struct {
 
 func (q *Queries) ClearEpisodes(ctx context.Context, arg ClearEpisodesParams) error {
 	_, err := q.db.ExecContext(ctx, clearEpisodes, arg.ShowID, arg.SeasonNumber)
+	return err
+}
+
+const clearSeasons = `-- name: ClearSeasons :exec
+DELETE FROM show_season_lists WHERE show_id = ?
+`
+
+func (q *Queries) ClearSeasons(ctx context.Context, showID int64) error {
+	_, err := q.db.ExecContext(ctx, clearSeasons, showID)
 	return err
 }
 
@@ -52,6 +62,22 @@ func (q *Queries) GetEpisode(ctx context.Context, arg GetEpisodeParams) (Episode
 	return i, err
 }
 
+const getSeasonFetchedAt = `-- name: GetSeasonFetchedAt :one
+SELECT fetched_at FROM seasons WHERE show_id = ? AND season_number = ?
+`
+
+type GetSeasonFetchedAtParams struct {
+	ShowID       int64
+	SeasonNumber int64
+}
+
+func (q *Queries) GetSeasonFetchedAt(ctx context.Context, arg GetSeasonFetchedAtParams) (time.Time, error) {
+	row := q.db.QueryRowContext(ctx, getSeasonFetchedAt, arg.ShowID, arg.SeasonNumber)
+	var fetched_at time.Time
+	err := row.Scan(&fetched_at)
+	return fetched_at, err
+}
+
 const getSeasonPoster = `-- name: GetSeasonPoster :one
 SELECT poster_path FROM seasons WHERE show_id = ? AND season_number = ?
 `
@@ -66,6 +92,86 @@ func (q *Queries) GetSeasonPoster(ctx context.Context, arg GetSeasonPosterParams
 	var poster_path string
 	err := row.Scan(&poster_path)
 	return poster_path, err
+}
+
+const getSeasonsFetchedAt = `-- name: GetSeasonsFetchedAt :one
+SELECT fetched_at FROM show_season_lists WHERE show_id = ?
+`
+
+func (q *Queries) GetSeasonsFetchedAt(ctx context.Context, showID int64) (time.Time, error) {
+	row := q.db.QueryRowContext(ctx, getSeasonsFetchedAt, showID)
+	var fetched_at time.Time
+	err := row.Scan(&fetched_at)
+	return fetched_at, err
+}
+
+const listEpisodes = `-- name: ListEpisodes :many
+SELECT show_id, season_number, episode_number, name, overview, air_date, runtime, vote_average, still_path FROM episodes WHERE show_id = ? AND season_number = ? ORDER BY episode_number
+`
+
+type ListEpisodesParams struct {
+	ShowID       int64
+	SeasonNumber int64
+}
+
+func (q *Queries) ListEpisodes(ctx context.Context, arg ListEpisodesParams) ([]Episode, error) {
+	rows, err := q.db.QueryContext(ctx, listEpisodes, arg.ShowID, arg.SeasonNumber)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Episode
+	for rows.Next() {
+		var i Episode
+		if err := rows.Scan(
+			&i.ShowID,
+			&i.SeasonNumber,
+			&i.EpisodeNumber,
+			&i.Name,
+			&i.Overview,
+			&i.AirDate,
+			&i.Runtime,
+			&i.VoteAverage,
+			&i.StillPath,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listShowSeasons = `-- name: ListShowSeasons :many
+SELECT show_id, season_number, air_date FROM show_seasons WHERE show_id = ? ORDER BY season_number
+`
+
+func (q *Queries) ListShowSeasons(ctx context.Context, showID int64) ([]ShowSeason, error) {
+	rows, err := q.db.QueryContext(ctx, listShowSeasons, showID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ShowSeason
+	for rows.Next() {
+		var i ShowSeason
+		if err := rows.Scan(&i.ShowID, &i.SeasonNumber, &i.AirDate); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const putEpisode = `-- name: PutEpisode :exec
@@ -117,5 +223,29 @@ type PutSeasonParams struct {
 
 func (q *Queries) PutSeason(ctx context.Context, arg PutSeasonParams) error {
 	_, err := q.db.ExecContext(ctx, putSeason, arg.ShowID, arg.SeasonNumber, arg.PosterPath)
+	return err
+}
+
+const putSeasonList = `-- name: PutSeasonList :exec
+INSERT INTO show_season_lists (show_id) VALUES (?)
+`
+
+func (q *Queries) PutSeasonList(ctx context.Context, showID int64) error {
+	_, err := q.db.ExecContext(ctx, putSeasonList, showID)
+	return err
+}
+
+const putShowSeason = `-- name: PutShowSeason :exec
+INSERT INTO show_seasons (show_id, season_number, air_date) VALUES (?, ?, ?)
+`
+
+type PutShowSeasonParams struct {
+	ShowID       int64
+	SeasonNumber int64
+	AirDate      *civil.Date
+}
+
+func (q *Queries) PutShowSeason(ctx context.Context, arg PutShowSeasonParams) error {
+	_, err := q.db.ExecContext(ctx, putShowSeason, arg.ShowID, arg.SeasonNumber, arg.AirDate)
 	return err
 }
