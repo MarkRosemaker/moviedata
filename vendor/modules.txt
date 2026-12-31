@@ -16,7 +16,7 @@ github.com/MarkRosemaker/webapp/database/sqlite
 github.com/go-api-libs/api
 github.com/go-api-libs/api/send
 github.com/go-api-libs/api/server
-# github.com/go-api-libs/themoviedb v0.0.0-20261231111132-a38e3b74884b
+# github.com/go-api-libs/themoviedb v0.0.0-20261231123216-e9884ce6e362
 ## explicit; go 1.27.3
 github.com/go-api-libs/themoviedb/pkg/themoviedb
 # github.com/go-api-libs/tvmaze v0.0.0-20261231111059-8ab831eb5798
