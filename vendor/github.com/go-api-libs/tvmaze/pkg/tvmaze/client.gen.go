@@ -42,6 +42,8 @@ type Client struct {
 	record bool
 	// The file debug mode adds the calls it cannot decode to, defaultDebugFile if empty
 	debugFile string
+	// Fail on a member the specification does not know, as the tests do to hold the recordings to it
+	strict bool
 }
 
 // ClientOption configures a [Client].
@@ -120,6 +122,7 @@ func (c *Client) GetSchedule(ctx context.Context, params *GetScheduleParams) (Sc
 
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -142,7 +145,7 @@ func (c *Client) GetSchedule(ctx context.Context, params *GetScheduleParams) (Sc
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out ScheduledEpisodes
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -164,7 +167,7 @@ func (c *Client) GetSchedule(ctx context.Context, params *GetScheduleParams) (Sc
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Error
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -193,6 +196,7 @@ func (c *Client) SearchPeople(ctx context.Context, params SearchPeopleParams) (P
 
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -215,7 +219,7 @@ func (c *Client) SearchPeople(ctx context.Context, params SearchPeopleParams) (P
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out PersonMatches
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -251,6 +255,7 @@ func (c *Client) SearchShows(ctx context.Context, params SearchShowsParams) (Sho
 
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -273,7 +278,7 @@ func (c *Client) SearchShows(ctx context.Context, params SearchShowsParams) (Sho
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out ShowMatches
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -302,6 +307,7 @@ func (c *Client) GetShow(ctx context.Context, id int) (*Show, error) {
 	u := c.baseURL.JoinPath("shows", strconv.Itoa(id))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -324,7 +330,7 @@ func (c *Client) GetShow(ctx context.Context, id int) (*Show, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Show
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -346,7 +352,7 @@ func (c *Client) GetShow(ctx context.Context, id int) (*Show, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Error
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -368,6 +374,7 @@ func (c *Client) ListCast(ctx context.Context, id int) (Cast, error) {
 	u := c.baseURL.JoinPath("shows", strconv.Itoa(id), "cast")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -390,7 +397,7 @@ func (c *Client) ListCast(ctx context.Context, id int) (Cast, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Cast
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -412,7 +419,7 @@ func (c *Client) ListCast(ctx context.Context, id int) (Cast, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Error
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -434,6 +441,7 @@ func (c *Client) ListEpisodes(ctx context.Context, id int) (Episodes, error) {
 	u := c.baseURL.JoinPath("shows", strconv.Itoa(id), "episodes")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -456,7 +464,7 @@ func (c *Client) ListEpisodes(ctx context.Context, id int) (Episodes, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Episodes
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -478,7 +486,7 @@ func (c *Client) ListEpisodes(ctx context.Context, id int) (Episodes, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Error
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -507,6 +515,7 @@ func (c *Client) SingleSearchShow(ctx context.Context, params SingleSearchShowPa
 
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":     []string{"application/json"},
 			"User-Agent": []string{c.userAgent},
 		},
 		Host:       u.Host,
@@ -529,7 +538,7 @@ func (c *Client) SingleSearchShow(ctx context.Context, params SingleSearchShowPa
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Show
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -549,6 +558,16 @@ func (c *Client) SingleSearchShow(ctx context.Context, params SingleSearchShowPa
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
+}
+
+// decodeOpts are the options a response is decoded with. In debug mode they are strict, as what the specification does
+// not know is recorded; otherwise a member it does not know is ignored.
+func (c *Client) decodeOpts() json.Options {
+	if c.debug || c.strict {
+		return jsonOpts
+	}
+
+	return jsonOptsLenient
 }
 
 // do sends req and, in debug mode, records the call: to add it to the debug file right away with [WithRecording], or

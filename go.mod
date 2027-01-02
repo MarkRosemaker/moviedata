@@ -5,9 +5,9 @@ go 1.27.5
 require (
 	cloud.google.com/go v0.123.0
 	github.com/MarkRosemaker/webapp v0.0.0-20261231230148-e0f6c8f0b26e
-	github.com/go-api-libs/api v0.0.0-20270102023107-7d1d82845029
-	github.com/go-api-libs/themoviedb v0.0.0-20270102021759-09d78fc5fe9a
-	github.com/go-api-libs/tvmaze v0.0.0-20270102021614-3b926467eecc
+	github.com/go-api-libs/api v0.0.0-20270102050315-d470c84f74ee
+	github.com/go-api-libs/themoviedb v0.0.0-20270102111006-133e1b3c12aa
+	github.com/go-api-libs/tvmaze v0.0.0-20270102110951-437bc12761fc
 	github.com/ncruces/go-sqlite3 v0.39.1
 )
 
